@@ -58,7 +58,7 @@ def test_sequence_action_buttons_fill_their_rows(qapp, plot_font_context, langua
     install_ui_translator(qapp)
     set_active_language(language)
     configure_matplotlib_fonts(language)
-    window = MainWindow()
+    window = MainWindow(confirm_on_close=False)
     try:
         getattr(window, opener)()
         window.show()
@@ -116,6 +116,29 @@ def test_main_window_reuses_single_complement_tools_tab(qapp):
     assert window.tabs.count() == 1
     assert window.tabs.currentWidget() is first_tab
     assert first_tab.mode_combo.currentText() == "Reverse Complement"
+
+
+@pytest.mark.parametrize("maximized", [False, True])
+def test_opening_tab_preserves_window_geometry(qapp, maximized):
+    window = MainWindow(confirm_on_close=False)
+    try:
+        window.resize(window.width() + 200, window.height())
+        if maximized:
+            window.showMaximized()
+        else:
+            window.show()
+        qapp.processEvents()
+        assert window.isMaximized() == maximized
+        geometry = window.geometry()
+
+        window.open_translate_tab()
+        qapp.processEvents()
+
+        assert isinstance(window.tabs.currentWidget(), TranslateTab)
+        assert window.isMaximized() == maximized
+        assert window.geometry() == geometry
+    finally:
+        window.close()
 
 
 def test_stylesheet_keeps_placeholder_text_gray(qapp, monkeypatch, tmp_path):
@@ -473,16 +496,14 @@ def test_dna_analysis_sequence_editors_use_shared_border_style(qapp):
         assert editor.property("sequenceEditorStyled") is True
         assert "border-radius" in editor.styleSheet()
         assert "border: none;" in editor.styleSheet()
-        assert not editor.styleSheet().lstrip().startswith("QTextEdit")
+        assert editor.frameShape() == QFrame.Shape.NoFrame
 
     sanger_tab = SangerTab()
     for edit in (sanger_tab.fwd_edit, sanger_tab.rev_edit):
         assert isinstance(edit, FileDropLineEdit)
         assert edit.isReadOnly()
 
-    # PairwiseAlignmentTab: input_text / seq2_text use inline
-    # stylesheets (direct declarations) for a single visible border;
-    # output_text keeps border:none (QGroupBox provides container border).
+    # Pairwise inputs have a single outline and the output uses the group border.
     pairwise_tab = PairwiseAlignmentTab()
     assert "border: 1px solid #94a3b8;" in pairwise_tab.input_text.styleSheet()
     assert "border: 1px solid #94a3b8;" in pairwise_tab.seq2_text.styleSheet()
@@ -495,7 +516,6 @@ def test_dna_analysis_sequence_editors_use_shared_border_style(qapp):
         assert editor.property("sequenceEditorStyled") is True
         assert editor.frameShape() == QFrame.Shape.NoFrame
         assert "border-radius" in editor.styleSheet()
-        assert not editor.styleSheet().lstrip().startswith("QTextEdit")
 
 
 def test_sanger_assembly_outputs_merged_fasta_contig_without_input_headers(
@@ -531,7 +551,9 @@ def test_dna_analysis_output_editors_use_transparent_backgrounds(qapp):
         assert "border: none;" in tab.output_text.styleSheet()
         assert "border-radius: 6px;" in tab.output_text.styleSheet()
         assert "#f7f9fc" not in tab.output_text.styleSheet()
-        assert tab.output_text.viewport().styleSheet() == "background: transparent; border: none;"
+        assert tab.output_text.viewport().styleSheet() == (
+            "QWidget#qt_scrollarea_viewport { background: transparent; }"
+        )
 
 
 def test_orf_single_record_still_draws_map(qapp, monkeypatch):

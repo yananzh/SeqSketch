@@ -139,7 +139,7 @@ def test_language_menu_persists_the_selection(qapp, monkeypatch, tmp_path):
     monkeypatch.setattr(
         QMessageBox, "information", lambda *args, **kwargs: QMessageBox.StandardButton.Ok
     )
-    window = MainWindow()
+    window = MainWindow(confirm_on_close=False)
     try:
         assert set(window.language_actions) == set(LANGUAGES)
         window.set_language("zh-CN")

@@ -11,6 +11,7 @@ from typing import Any, Dict, Optional
 from PyQt6.QtCore import QObject, Qt, QThread, QUrl, pyqtSignal
 from PyQt6.QtGui import QDesktopServices, QFont, QFontInfo, QFontMetrics, QPainter, QPalette
 from PyQt6.QtWidgets import (
+    QAbstractScrollArea,
     QComboBox,
     QDialog,
     QFileDialog,
@@ -137,12 +138,10 @@ SEQUENCE_EDITOR_STYLE = (
     "border: 1px solid #94a3b8;"
     "border-radius: 6px;"
     "padding: 8px 10px;"
-    "background: #ffffff;"
     "selection-background-color: #e5efed;"
     "selection-color: #1a1a1a;"
 )
 
-READ_ONLY_SEQUENCE_EDITOR_STYLE = "background: #f7f9fc;"
 LOG_VIEWER_STYLE = (
     "border: none;"
     "padding: 8px 10px;"
@@ -151,19 +150,26 @@ LOG_VIEWER_STYLE = (
 )
 
 
-def apply_sequence_editor_style(editor: QTextEdit) -> None:
+def set_transparent_text_viewport(editor: QAbstractScrollArea) -> None:
+    # Qt parents the standard context menu to this viewport. Match only the
+    # viewport so the popup keeps its own opaque background.
+    editor.viewport().setStyleSheet("QWidget#qt_scrollarea_viewport { background: transparent; }")
+
+
+def apply_sequence_editor_style(editor: QTextEdit, *, transparent_background: bool = False) -> None:
     editor.setProperty("sequenceEditorStyled", True)
-    style = SEQUENCE_EDITOR_STYLE
-    if editor.isReadOnly():
-        style += READ_ONLY_SEQUENCE_EDITOR_STYLE
-    editor.setStyleSheet(style)
+    background = "#f7f9fc" if editor.isReadOnly() else "#ffffff"
+    if transparent_background:
+        background = "transparent"
+    style = SEQUENCE_EDITOR_STYLE + f"background: {background};"
+    editor.setStyleSheet(f'QTextEdit[sequenceEditorStyled="true"] {{ {style} }}')
     # Remove the native Qt frame so only the CSS border is visible.
     # Without this the widget renders a native border on top of the CSS
     # one, producing a "double border" inside QGroupBox containers.
     editor.setFrameShape(QFrame.Shape.NoFrame)
     # Make the viewport transparent so the outer frame's rounded corners and
     # background colour are visible instead of being covered by a white rectangle.
-    editor.viewport().setStyleSheet("background: transparent;")
+    set_transparent_text_viewport(editor)
 
 
 def apply_input_list_style(list_widget) -> None:
@@ -181,28 +187,13 @@ def apply_input_list_style(list_widget) -> None:
     )
 
 
-def apply_transparent_text_edit_background(editor: QTextEdit) -> None:
-    style = editor.styleSheet()
-    style = style.replace("background: #ffffff;", "")
-    style = style.replace(READ_ONLY_SEQUENCE_EDITOR_STYLE, "")
-    style = style.replace("border: none;", "")
-    style = style.replace("background: transparent;", "")
-    if "border: 1px solid #94a3b8;" not in style:
-        style += "border: 1px solid #94a3b8;"
-    if "border-radius: 6px;" not in style:
-        style += "border-radius: 6px;"
-    editor.setFrameShape(QFrame.Shape.NoFrame)
-    editor.setStyleSheet(style + "background: transparent;")
-    editor.viewport().setStyleSheet("background: transparent; border: none;")
-
-
 def apply_log_viewer_style(editor: QTextEdit) -> None:
     editor.setProperty("logViewer", True)
     editor.setStyleSheet(
         f'QTextEdit[logViewer="true"] {{ {LOG_VIEWER_STYLE} }}'
         'QTextEdit[compactLog="true"] { padding: 2px 10px; }'
     )
-    editor.viewport().setStyleSheet("background: transparent;")
+    set_transparent_text_viewport(editor)
 
 
 # ── Unified status-bar button sizing ───────────────────────────────────────
@@ -486,8 +477,7 @@ class BaseTabWidget(QWidget):
 
         self.output_text = QTextEdit()
         self.output_text.setReadOnly(True)
-        apply_sequence_editor_style(self.output_text)
-        apply_transparent_text_edit_background(self.output_text)
+        apply_sequence_editor_style(self.output_text, transparent_background=True)
 
         # ── Strip CSS border from text widgets ────────────────────────
         # styles.qss already gives every QGroupBox a 1px border.

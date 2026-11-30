@@ -140,11 +140,12 @@ def main():
         splash.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint)
         splash.show()
         app.processEvents()
-    window = MainWindow()
+    smoke_test = "--smoke-test" in sys.argv
+    window = MainWindow(confirm_on_close=not smoke_test)
     if splash:
         splash.finish(window)
     window.show()
-    if "--smoke-test" in sys.argv:
+    if smoke_test:
         QTimer.singleShot(0, lambda: _smoke_check(app, window))
     sys.exit(app.exec())
 

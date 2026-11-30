@@ -8,7 +8,7 @@ applyTo: modules/*_tab.py, tests/test_*_tabs.py, utils/common_components.py, mai
 
 - Use [AGENTS.md](../AGENTS.md) for repo-wide architecture, commands, and FASTA semantics. Keep this file focused on tab and tab-test work.
 - Prefer `BaseTabWidget` from [utils/common_components.py](../utils/common_components.py): file-processing tabs use `BaseTabWidget(..., "file")`; sequence-processing tabs use `BaseTabWidget(..., "sequence")`.
-- For sequence `QTextEdit` widgets, use `apply_sequence_editor_style(...)` instead of ad hoc stylesheet snippets. Existing tests assert the `sequenceEditorStyled` property, direct border declarations, and `editor.viewport().setStyleSheet("background: transparent;")`.
+- For sequence `QTextEdit` widgets, use `apply_sequence_editor_style(...)` instead of ad hoc stylesheet snippets. Use `set_transparent_text_viewport(...)` for other editors that need a transparent viewport. The scoped rule lets the editor's context menu keep its own theme colors.
 - For alignment previews, CLUSTAL-style blocks, or other column-aligned reports rendered in `QTextEdit`, disable line wrapping with `QTextEdit.LineWrapMode.NoWrap`; wrapped columns make scientific output unreadable.
 - Use the shared QSS typography roles: `sectionTitle` / `QGroupBox` (15px), body (14px), and `hintLabel` / `mutedText` / `statusText` (13px). Sequence editors and logs use shared monospace rules; avoid local font-size overrides. Keep the feature name in the tab bar; do not repeat it as a heading above the page content.
 - Keep all single-line inputs (including drag-and-drop file paths and editable combo boxes) in the shared 14px UI font, so their placeholders match. Reserve monospace for sequence/alignment editors, multi-line data panels and logs.

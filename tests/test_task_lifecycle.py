@@ -6,6 +6,41 @@ import sys
 import textwrap
 
 import pytest
+from PyQt6.QtWidgets import QMessageBox, QWidget
+
+from main_window import MainWindow
+
+
+def test_cancel_close_leaves_tabs_and_tasks_alone(qapp, monkeypatch):
+    buttons = QMessageBox.StandardButton
+    answers = iter((buttons.Cancel, buttons.Close))
+    prompts = []
+    stopped = []
+
+    def question(parent, title, message, choices, default):
+        prompts.append((parent, choices, default))
+        return next(answers)
+
+    monkeypatch.setattr(QMessageBox, "question", question)
+    monkeypatch.setattr("main_window.request_task_stop", stopped.append)
+
+    window = MainWindow()
+    tab = QWidget()
+    task = object()
+    tab.worker = task
+    window.tabs.addTab(tab, "Task")
+    window.show()
+
+    assert not window.close()
+    assert window.isVisible()
+    assert window.tabs.widget(0) is tab
+    assert window.tabs.isEnabled()
+    assert not stopped
+
+    assert window.close()
+    assert not window.isVisible()
+    assert stopped == [task]
+    assert prompts == [(window, buttons.Close | buttons.Cancel, buttons.Cancel)] * 2
 
 
 @pytest.mark.parametrize("case", ["ncbi_tab", "update_window", "nested_blast", "mafft", "muscle", "multiple", "close_deadline"])
@@ -26,6 +61,11 @@ def test_close_running_task_exits_cleanly(case):
         QMessageBox.information = unexpected_dialog
         QMessageBox.warning = unexpected_dialog
         QMessageBox.critical = unexpected_dialog
+        close_prompts = []
+        def confirm_close(*args):
+            close_prompts.append(True)
+            return QMessageBox.StandardButton.Close
+        QMessageBox.question = confirm_close
         if case == 'update_window':
             main_window.fetch_latest_version = lambda timeout=5: (time.sleep(.3) or '1.0.0')
             window.check_for_updates()
@@ -124,6 +164,7 @@ def test_close_running_task_exits_cleanly(case):
             QTimer.singleShot(800, finish)
         QTimer.singleShot(4000, lambda: os._exit(99))
         app.exec()
+        assert len(close_prompts) == 1, 'Expected one exit confirmation'
         print('shutdown-complete', flush=True)
     ''')
     result = subprocess.run(

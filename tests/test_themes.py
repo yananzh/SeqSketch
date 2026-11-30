@@ -3,8 +3,9 @@
 import json
 
 import pytest
-from PyQt6.QtGui import QPalette
-from PyQt6.QtWidgets import QLabel
+from PyQt6.QtCore import QPoint
+from PyQt6.QtGui import QContextMenuEvent, QPalette
+from PyQt6.QtWidgets import QLabel, QMenu
 
 from config.settings import Settings
 from main_window import MainWindow
@@ -21,7 +22,7 @@ def theme_settings(qapp, monkeypatch, tmp_path):
 
 
 def test_menu_switch_preserves_sequence_and_restores_light(qapp, theme_settings):
-    window = MainWindow()
+    window = MainWindow(confirm_on_close=False)
     window.open_complement_tab()
     tab = window.tabs.currentWidget()
     tab.input_text.setPlainText(">example\nATGC")
@@ -43,7 +44,7 @@ def test_menu_switch_preserves_sequence_and_restores_light(qapp, theme_settings)
 
 
 def test_dark_theme_handles_new_tabs_and_local_style_changes(qapp, theme_settings):
-    window = MainWindow()
+    window = MainWindow(confirm_on_close=False)
     window.set_theme("dark")
     window.open_filter_by_length_tab()
     window.show()
@@ -70,11 +71,42 @@ def test_dark_theme_handles_new_tabs_and_local_style_changes(qapp, theme_setting
     window.close()
 
 
+@pytest.mark.parametrize(
+    ("theme", "background", "foreground"),
+    [("light", "#ffffff", "#1a1a1a"), ("dark", "#171c24", "#e2e8f0")],
+)
+def test_sequence_context_menu_uses_theme_colors(qapp, theme_settings, theme, background, foreground):
+    window = MainWindow(confirm_on_close=False)
+    menu = None
+    try:
+        window.set_theme(theme)
+        window.open_rna_tab()
+        window.show()
+        qapp.processEvents()
+
+        editor = window.tabs.currentWidget().input_text
+        point = QPoint(20, 20)
+        event = QContextMenuEvent(
+            QContextMenuEvent.Reason.Mouse, point, editor.viewport().mapToGlobal(point)
+        )
+        editor.contextMenuEvent(event)
+        qapp.processEvents()
+
+        menu = qapp.activePopupWidget()
+        assert isinstance(menu, QMenu)
+        assert menu.palette().color(QPalette.ColorRole.Window).name() == background
+        assert menu.palette().color(QPalette.ColorRole.WindowText).name() == foreground
+    finally:
+        if menu is not None:
+            menu.close()
+        window.close()
+
+
 def test_saved_theme_loaded_on_next_window(qapp, theme_settings):
-    window = MainWindow()
+    window = MainWindow(confirm_on_close=False)
     window.set_theme("dark")
     window.close()
-    restored = MainWindow()
+    restored = MainWindow(confirm_on_close=False)
     assert restored.current_theme == "dark"
     assert restored.theme_actions["dark"].isChecked()
     assert qapp.palette().color(QPalette.ColorRole.Base).name() == "#171c24"
@@ -93,7 +125,7 @@ def test_saved_theme_loaded_on_next_window(qapp, theme_settings):
 )
 def test_invalid_preferences_fall_back_to_light(qapp, theme_settings, saved):
     theme_settings.write_text(json.dumps(saved), encoding="utf-8")
-    window = MainWindow()
+    window = MainWindow(confirm_on_close=False)
     assert window.current_theme == "light"
     assert window.theme_actions["light"].isChecked()
     window.close()

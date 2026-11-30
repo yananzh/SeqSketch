@@ -7,7 +7,10 @@ import urllib.error
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PyQt6.QtWidgets import QDialog, QMessageBox, QPushButton
+from PyQt6.QtCore import QEvent, QPoint, QPointF, Qt
+from PyQt6.QtGui import QDesktopServices, QMouseEvent
+from PyQt6.QtTest import QTest
+from PyQt6.QtWidgets import QDialog, QLabel, QMessageBox, QPushButton
 
 from main_window import MainWindow, UpdateCheckWorker
 from utils.app_version import APP_VERSION
@@ -125,6 +128,44 @@ def test_about_dialog_contains_check_for_updates_button(qapp, monkeypatch):
 
     buttons = captured["dlg"].findChildren(QPushButton)
     assert [b.text() for b in buttons] == ["Check for Updates"]
+
+
+def test_about_dialog_opens_repository_when_link_clicked(qapp, monkeypatch):
+    url = "https://github.com/yananzh/SeqSketch"
+    opened = []
+    monkeypatch.setattr(QDesktopServices, "openUrl", lambda target: opened.append(target.toString()))
+
+    def click_link(dialog):
+        dialog.show()
+        qapp.processEvents()
+        label = dialog.findChild(QLabel)
+        hovered = []
+        label.linkHovered.connect(hovered.append)
+        try:
+            # The centered rich-text link can appear at different heights across fonts and DPIs.
+            for y in range(0, label.height(), 4):
+                point = QPoint(label.width() // 2, y)
+                move = QMouseEvent(
+                    QEvent.Type.MouseMove,
+                    QPointF(point),
+                    QPointF(label.mapToGlobal(point)),
+                    Qt.MouseButton.NoButton,
+                    Qt.MouseButton.NoButton,
+                    Qt.KeyboardModifier.NoModifier,
+                )
+                qapp.sendEvent(label, move)
+                if hovered and hovered[-1] == url:
+                    QTest.mouseClick(label, Qt.MouseButton.LeftButton, pos=point)
+                    break
+            assert url in hovered
+        finally:
+            dialog.close()
+
+    window = MainWindow()
+    monkeypatch.setattr(QDialog, "exec", click_link)
+    window.show_about_dialog()
+
+    assert opened == [url]
 
 
 def test_check_for_updates_reports_up_to_date(qapp, monkeypatch):

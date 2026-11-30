@@ -136,7 +136,7 @@ def test_compact_log_keeps_fasta_form_visible_at_default_window_size(qapp, title
     from main_window import MainWindow
     from utils.i18n import tr_ui
 
-    window = MainWindow()
+    window = MainWindow(confirm_on_close=False)
     try:
         menu = window.menuBar().actions()[0].menu()
         action = next(action for action in menu.actions() if action.text() == tr_ui(title))
@@ -170,7 +170,9 @@ def test_fasta_tools_log_viewer_uses_borderless_inner_style(qapp):
 
     assert "border: none;" in style
     assert "background: #ffffff;" in style
-    assert tab.log_area.viewport().styleSheet() == "background: transparent;"
+    assert tab.log_area.viewport().styleSheet() == (
+        "QWidget#qt_scrollarea_viewport { background: transparent; }"
+    )
 
 
 def test_fasta_tools_log_viewer_uses_shared_borderless_style():

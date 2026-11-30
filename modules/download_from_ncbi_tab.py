@@ -24,7 +24,11 @@ from PyQt6.QtWidgets import (
 
 from modules.fasta_processor import FASTAProcessor
 from utils.atomic_file import write_text_atomic
-from utils.common_components import BaseTabWidget, unify_status_button_sizes
+from utils.common_components import (
+    BaseTabWidget,
+    set_transparent_text_viewport,
+    unify_status_button_sizes,
+)
 from utils.i18n import combo_value, enable_combo_translation, set_combo_value, tr_format, tr_ui
 from utils.task_lifecycle import skip_when_closing
 
@@ -438,7 +442,7 @@ class DownloadFromNCBITab(BaseTabWidget):
             "border-radius: 6px; padding: 8px 10px; background: #ffffff; }"
         )
         self.acc_edit.setFrameShape(QFrame.Shape.NoFrame)
-        self.acc_edit.viewport().setStyleSheet("background: transparent;")
+        set_transparent_text_viewport(self.acc_edit)
         acc_layout.addWidget(self.acc_edit)
 
         # ── Output ──

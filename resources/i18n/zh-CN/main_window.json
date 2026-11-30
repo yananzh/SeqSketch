@@ -1,5 +1,7 @@
 {
   "Theme: {name}": "主题：{name}",
+  "Confirm Exit": "确认退出",
+  "Are you sure you want to close SeqSketch?": "确定要关闭 SeqSketch 吗？",
   "Stopping background tasks before closing...": "关闭前正在停止后台任务...",
   "SeqSketch v{version} is up to date.": "SeqSketch v{version} 已是最新版本。",
   "Update Available": "有可用更新",

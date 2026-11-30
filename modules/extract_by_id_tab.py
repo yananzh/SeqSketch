@@ -19,6 +19,7 @@ from PyQt6.QtWidgets import (
 from utils.common_components import (
     BaseTabWidget,
     FileDropLineEdit,
+    set_transparent_text_viewport,
     unify_status_button_sizes,
 )
 from utils.i18n import combo_value, enable_combo_translation, tr_ui
@@ -216,7 +217,7 @@ class ExtractByIDTab(BaseTabWidget):
             "border-radius: 6px; padding: 8px 10px; background: #ffffff; }"
         )
         self.id_edit.setFrameShape(QFrame.Shape.NoFrame)
-        self.id_edit.viewport().setStyleSheet("background: transparent;")
+        set_transparent_text_viewport(self.id_edit)
         id_group_layout.addWidget(self.id_edit)
 
         # ── Options group ──

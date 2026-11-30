@@ -143,7 +143,7 @@ def test_dense_parameter_forms_fit_default_window(qapp, language, opener):
     from main_window import MainWindow
 
     set_active_language(language)
-    window = MainWindow()
+    window = MainWindow(confirm_on_close=False)
     try:
         getattr(window, opener)()
         window.show()

@@ -58,14 +58,13 @@ class UpdateCheckWorker(BaseWorker):
 
 
 class MainWindow(QMainWindow):
-    def __init__(self):
+    def __init__(self, *, confirm_on_close=True):
         super().__init__()
         self.setWindowTitle("SeqSketch")
         self.resize(920, 750 if sys.platform == "darwin" else 700)
         # Set an explicit minimum so larger tab size hints do not determine
         # the minimum window size.
         self.setMinimumSize(920, 700)
-        self._init_width = 920
         icon_path = resource_path("window_logo.png")
         if os.path.exists(icon_path):
             self.setWindowIcon(QIcon(icon_path))
@@ -74,6 +73,7 @@ class MainWindow(QMainWindow):
         self._update_thread = None
         self._update_button = None
         self._update_dialog = None
+        self._confirm_on_close = confirm_on_close
         self._closing_tabs = []
         self._closing_requested = False
         self._close_elapsed = QElapsedTimer()
@@ -168,9 +168,6 @@ class MainWindow(QMainWindow):
         unify_tab_button_sizes(tab)
         self.tabs.addTab(tab, tr_ui(title))
         self.tabs.setCurrentWidget(tab)
-        # Prevent wider tabs from expanding the main window
-        if hasattr(self, "_init_width"):
-            self.resize(self._init_width, self.height())
         return tab
 
     def close_tab(self, index):
@@ -227,6 +224,18 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event):
         if not self._closing_requested:
+            if self._confirm_on_close:
+                buttons = QMessageBox.StandardButton
+                answer = QMessageBox.question(
+                    self,
+                    tr_ui("Confirm Exit"),
+                    tr_ui("Are you sure you want to close SeqSketch?"),
+                    buttons.Close | buttons.Cancel,
+                    buttons.Cancel,
+                )
+                if answer != buttons.Close:
+                    event.ignore()
+                    return
             self._closing_requested = True
             self._close_elapsed.start()
             mark_closing(self)
@@ -668,6 +677,11 @@ yananzh &middot; GPL-3.0
         layout.setContentsMargins(28, 24, 28, 24)
         label = QLabel(about_text)
         label.setTextFormat(Qt.TextFormat.RichText)
+        label.setTextInteractionFlags(
+            Qt.TextInteractionFlag.LinksAccessibleByMouse
+            | Qt.TextInteractionFlag.LinksAccessibleByKeyboard
+        )
+        label.linkActivated.connect(self.open_url_in_browser)
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         label.setWordWrap(True)
         layout.addWidget(label)

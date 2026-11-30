@@ -90,7 +90,6 @@ class PrimerAnalysisTab(QWidget):
         template_v = QVBoxLayout(template_group)
         self.template_edit = QTextEdit()
         apply_sequence_editor_style(self.template_edit)
-        self.template_edit.viewport().setStyleSheet("background: transparent; border: none;")
         self.template_edit.setPlaceholderText(
             "Paste template to check binding positions and product size..."
         )

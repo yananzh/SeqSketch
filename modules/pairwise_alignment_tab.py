@@ -25,6 +25,7 @@ from PyQt6.QtWidgets import (
 from modules.fasta_processor import parse_fasta_tuples
 from utils.common_components import (
     BaseTabWidget,
+    set_transparent_text_viewport,
     unify_status_button_sizes,
 )
 from utils.example_data import load_example_text
@@ -65,14 +66,14 @@ class PairwiseAlignmentTab(BaseTabWidget):
         self.input_text.setMidLineWidth(0)
         self.input_text.setFrameShape(QFrame.Shape.NoFrame)
         self.input_text.setStyleSheet(
+            'QTextEdit[sequenceEditorStyled="true"] {'
             "border: 1px solid #94a3b8;"
             "border-radius: 6px;"
             "padding: 8px 10px;"
             "background: #ffffff;"
             "selection-background-color: #d9ebff;"
-            "selection-color: #1a1a1a;"
+            "selection-color: #1a1a1a; }"
         )
-        self.input_text.viewport().setStyleSheet("background: transparent;")
         self.upload_btn.hide()
         self.upload_btn.deleteLater()
 
@@ -89,21 +90,21 @@ class PairwiseAlignmentTab(BaseTabWidget):
         # --- Seq2 (new widgets, same style) ---
         self.seq2_label = QLabel("Sequence 2:")
         self.seq2_text = QTextEdit()
-        # Suppress native QFrame border; CSS border below provides
-        # the sole visible outline (direct declaration, no selector).
+        # Suppress the native QFrame border so the stylesheet draws the outline.
         self.seq2_text.setProperty("sequenceEditorStyled", True)
         self.seq2_text.setLineWidth(0)
         self.seq2_text.setMidLineWidth(0)
         self.seq2_text.setFrameShape(QFrame.Shape.NoFrame)
         self.seq2_text.setStyleSheet(
+            'QTextEdit[sequenceEditorStyled="true"] {'
             "border: 1px solid #94a3b8;"
             "border-radius: 6px;"
             "padding: 8px 10px;"
             "background: #ffffff;"
             "selection-background-color: #d9ebff;"
-            "selection-color: #1a1a1a;"
+            "selection-color: #1a1a1a; }"
         )
-        self.seq2_text.viewport().setStyleSheet("background: transparent;")
+        set_transparent_text_viewport(self.seq2_text)
         self.seq2_text.setPlaceholderText(
             "Paste sequence 2 (FASTA or raw) or drag-and-drop a file..."
         )

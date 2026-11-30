@@ -91,6 +91,7 @@ QMenu {
     border: 1px solid #c0c0c0;
     border-radius: 4px;
     background: #ffffff;
+    color: #1a1a1a;
 }
 QMenu::item {
     padding: 5px 24px 5px 16px;
@@ -99,6 +100,9 @@ QMenu::item:selected {
     background: #e5efed;
     color: #1a1a1a;
     border-radius: 3px;
+}
+QMenu::item:disabled {
+    color: #666666;
 }
 
 QStatusBar {
