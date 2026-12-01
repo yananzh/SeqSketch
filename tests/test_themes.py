@@ -3,7 +3,7 @@
 import json
 
 import pytest
-from PyQt6.QtCore import QPoint
+from PyQt6.QtCore import QPoint, Qt
 from PyQt6.QtGui import QContextMenuEvent, QPalette
 from PyQt6.QtWidgets import QLabel, QMenu
 
@@ -13,12 +13,69 @@ from utils.themes import theme_manager
 
 
 @pytest.fixture
-def theme_settings(qapp, monkeypatch, tmp_path):
+def set_system_scheme(qapp, monkeypatch):
+    hints = qapp.styleHints()
+    scheme = Qt.ColorScheme.Light
+    monkeypatch.setattr(type(hints), "colorScheme", lambda self: scheme)
+
+    def change(new_scheme):
+        nonlocal scheme
+        scheme = new_scheme
+        hints.colorSchemeChanged.emit(scheme)
+        qapp.processEvents()
+
+    return change
+
+
+@pytest.fixture
+def theme_settings(qapp, monkeypatch, tmp_path, set_system_scheme):
     path = tmp_path / "config.json"
     monkeypatch.setattr("main_window.Settings", lambda: Settings(str(path)))
     theme_manager().apply("light")
     yield path
     theme_manager().apply("light")
+
+
+def test_default_theme_follows_system_changes(qapp, theme_settings, set_system_scheme):
+    set_system_scheme(Qt.ColorScheme.Dark)
+    window = MainWindow(confirm_on_close=False)
+    try:
+        assert list(window.theme_actions) == ["light", "dark", "system"]
+        assert window.current_theme == "system"
+        assert window.theme_actions["system"].isChecked()
+        assert qapp.palette().color(QPalette.ColorRole.Base).name() == "#171c24"
+
+        window.open_complement_tab()
+        editor = window.tabs.currentWidget().input_text
+        editor.setPlainText("ATGC")
+        assert "#171c24" in editor.styleSheet()
+
+        set_system_scheme(Qt.ColorScheme.Light)
+        assert window.theme_actions["system"].isChecked()
+        assert qapp.palette().color(QPalette.ColorRole.Base).name() == "#ffffff"
+        assert "#ffffff" in editor.styleSheet()
+        assert editor.toPlainText() == "ATGC"
+        assert not theme_settings.exists()
+    finally:
+        window.close()
+
+
+@pytest.mark.parametrize(
+    ("theme", "scheme", "background"),
+    [("light", Qt.ColorScheme.Dark, "#ffffff"), ("dark", Qt.ColorScheme.Light, "#171c24")],
+)
+def test_explicit_theme_ignores_system_changes(
+    qapp, theme_settings, set_system_scheme, theme, scheme, background
+):
+    window = MainWindow(confirm_on_close=False)
+    try:
+        window.theme_actions[theme].trigger()
+        set_system_scheme(scheme)
+        assert window.theme_actions[theme].isChecked()
+        assert qapp.palette().color(QPalette.ColorRole.Base).name() == background
+        assert Settings(str(theme_settings)).get("window.theme") == theme
+    finally:
+        window.close()
 
 
 def test_menu_switch_preserves_sequence_and_restores_light(qapp, theme_settings):
@@ -102,15 +159,21 @@ def test_sequence_context_menu_uses_theme_colors(qapp, theme_settings, theme, ba
         window.close()
 
 
-def test_saved_theme_loaded_on_next_window(qapp, theme_settings):
+@pytest.mark.parametrize("theme", ["light", "dark", "system"])
+def test_saved_theme_loaded_on_next_window(qapp, theme_settings, set_system_scheme, theme):
+    set_system_scheme(Qt.ColorScheme.Dark)
     window = MainWindow(confirm_on_close=False)
-    window.set_theme("dark")
+    window.theme_actions[theme].trigger()
     window.close()
     restored = MainWindow(confirm_on_close=False)
-    assert restored.current_theme == "dark"
-    assert restored.theme_actions["dark"].isChecked()
-    assert qapp.palette().color(QPalette.ColorRole.Base).name() == "#171c24"
-    restored.close()
+    try:
+        assert Settings(str(theme_settings)).get("window.theme") == theme
+        assert restored.current_theme == theme
+        assert restored.theme_actions[theme].isChecked()
+        expected = "#ffffff" if theme == "light" else "#171c24"
+        assert qapp.palette().color(QPalette.ColorRole.Base).name() == expected
+    finally:
+        restored.close()
 
 
 @pytest.mark.parametrize(
@@ -123,11 +186,11 @@ def test_saved_theme_loaded_on_next_window(qapp, theme_settings):
         None,
     ],
 )
-def test_invalid_preferences_fall_back_to_light(qapp, theme_settings, saved):
+def test_invalid_preferences_fall_back_to_system(qapp, theme_settings, saved):
     theme_settings.write_text(json.dumps(saved), encoding="utf-8")
     window = MainWindow(confirm_on_close=False)
-    assert window.current_theme == "light"
-    assert window.theme_actions["light"].isChecked()
+    assert window.current_theme == "system"
+    assert window.theme_actions["system"].isChecked()
     window.close()
 
 

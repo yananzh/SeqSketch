@@ -28,7 +28,7 @@ from utils.task_lifecycle import (
     task_objects,
     tasks_running,
 )
-from utils.themes import THEMES, apply_button_roles, theme_manager
+from utils.themes import THEMES, apply_button_roles, normalize_theme, theme_manager
 from utils.update_check import (
     RELEASES_PAGE_URL,
     fetch_latest_version,
@@ -81,10 +81,7 @@ class MainWindow(QMainWindow):
         self._close_timer.setInterval(25)
         self._close_timer.timeout.connect(self._finish_closing_tasks)
         self.settings = Settings()
-        saved_theme = self.settings.get("window.theme", "light")
-        self.current_theme = (
-            saved_theme if isinstance(saved_theme, str) and saved_theme in THEMES else "light"
-        )
+        self.current_theme = normalize_theme(self.settings.get("window.theme"))
         self._init_ui()
         self._load_style()
 

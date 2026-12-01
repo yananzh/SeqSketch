@@ -47,14 +47,17 @@ class _FakeWorker:
         self.deleteLater_calls += 1
 
 
-@pytest.mark.parametrize("case", ["valid", "missing_file", "missing_column", "missing_tool"])
+@pytest.mark.parametrize(
+    "case", ["valid", "missing_file", "missing_column", "missing_tool", "missing_email"]
+)
 def test_validate_inputs_opens_dialog_with_checks(qapp, monkeypatch, tmp_path, case):
     import pandas as pd
     from PyQt6.QtWidgets import QDialog, QDialogButtonBox, QLabel, QPushButton, QTextEdit
 
     excel_path = tmp_path / "input.xlsx"
     if case != "missing_file":
-        pd.DataFrame({"ID": ["taxon1", "taxon2"], "ACT": ["AB123456", "ACGT"]}).to_excel(
+        first_gene = "ATGC" if case == "missing_email" else "AB123456"
+        pd.DataFrame({"ID": ["taxon1", "taxon2"], "ACT": [first_gene, "ACGT"]}).to_excel(
             excel_path, index=False
         )
     tool = tmp_path / "tool.exe"
@@ -84,7 +87,8 @@ def test_validate_inputs_opens_dialog_with_checks(qapp, monkeypatch, tmp_path, c
     tab.strain_column_combo.setCurrentText("Absent" if case == "missing_column" else "ID")
     tab.strain_column_combo.blockSignals(False)
     tab._populate_gene_columns(["ACT"])
-    tab.email_edit.setText("user@example.com")
+    if case != "missing_email":
+        tab.email_edit.setText("user@example.com")
     next(b for b in tab.findChildren(QPushButton) if b.text() == "Validate Inputs").click()
 
     assert observed["title"] == "Input Validation"
@@ -97,8 +101,12 @@ def test_validate_inputs_opens_dialog_with_checks(qapp, monkeypatch, tmp_path, c
         assert "Raw sequences: 1" in observed["report"]
     else:
         assert observed["status"] == "Validation failed"
-        expected = {"missing_file": "Excel file not found", "missing_column": "Missing strain column",
-                    "missing_tool": "[FAIL] trimAl: NOT FOUND"}
+        expected = {
+            "missing_file": "Excel file not found",
+            "missing_column": "Missing strain column",
+            "missing_tool": "[FAIL] trimAl: NOT FOUND",
+            "missing_email": "[FAIL] An NCBI email is required to run the workflow.",
+        }
         assert expected[case] in observed["report"]
 
 
@@ -118,13 +126,13 @@ def test_validate_inputs_reports_warnings(qapp, monkeypatch, tmp_path):
     tab.excel_path_edit.setText(str(excel_path))
     tab.strain_column_combo.setCurrentText("ID")
     tab._populate_gene_columns(["ACT"])
+    tab.email_edit.setText("user@example.com")
     tab._check_inputs()
     status, report = observed[0]
     assert status == "Validation passed with warnings"
     assert "Missing entries: 1" in report
     assert "[WARN] Invalid entries: 1" in report
     assert "taxon2 / ACT: invalid!" in report
-    assert "NCBI email is required" in report
 
 
 @pytest.mark.parametrize("terminal_status", ["succeeded", "failed", "skipped"])
@@ -319,7 +327,7 @@ def test_start_run_parses_sheet_builds_runner_and_starts_worker(
     tab.sheet_name_combo.setCurrentText("SheetA")
     tab.strain_column_combo.setCurrentText("Strain")
     tab.output_dir_edit.setText(str(output_dir))
-    tab.email_edit.setText("user@example.com")
+    tab.email_edit.setText("  user@example.com  ")
     tab._populate_gene_columns(["ITS", "TEF1"])
     tab.resume_mode_combo.setCurrentIndex(tab.resume_mode_combo.findData(resume_mode))
 
@@ -361,6 +369,48 @@ def test_start_run_parses_sheet_builds_runner_and_starts_worker(
 
     assert tab.status_label.text() == "Workflow failed"
     assert "simulated failure" in tab.log_area.toPlainText()
+
+
+@pytest.mark.parametrize("resume_mode", ["scratch", "align", "tree"])
+@pytest.mark.parametrize("email", ["", "   "])
+def test_run_requires_ncbi_email(qapp, monkeypatch, tmp_path, resume_mode, email):
+    from PyQt6.QtWidgets import QMessageBox
+
+    excel_path = tmp_path / "input.xlsx"
+    excel_path.touch()
+    output_dir = tmp_path / "run"
+    parsed = []
+    warnings = []
+
+    def parse_workbook(*args):
+        parsed.append(args)
+        raise ValueError("unexpected parse")
+
+    monkeypatch.setattr(tab_module, "parse_excel_sheet", parse_workbook)
+    monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(QMessageBox, "warning", lambda parent, title, text: warnings.append((title, text)))
+    tab = OneStepMultiGenePhyTab()
+    try:
+        tab.excel_path_edit.setText(str(excel_path))
+        tab.output_dir_edit.setText(str(output_dir))
+        tab._populate_gene_columns(["ACT"])
+        tab.email_edit.setText(email)
+        tab.resume_mode_combo.setCurrentIndex(tab.resume_mode_combo.findData(resume_mode))
+        tab.show()
+        tab._run_btn.click()
+
+        title = "Missing NCBI Email"
+        message = "An NCBI email is required to run the workflow."
+        assert warnings == [(title, message)]
+        assert tab.status_label.text() == title
+        assert message in tab.log_area.toPlainText()
+        assert tab.focusWidget() is tab.email_edit
+        assert parsed == []
+        assert tab._worker is None
+        assert not output_dir.exists()
+    finally:
+        tab.shutdown()
+        tab.close()
 
 
 def test_start_run_stops_when_parse_excel_sheet_fails(qapp, monkeypatch, tmp_path):

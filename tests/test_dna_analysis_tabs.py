@@ -1615,6 +1615,15 @@ def test_cpg_island_finder_detects_embedded_island(qapp, tmp_path):
     assert tab._island_table.item(0, 1).text() == "351"
     assert "Found 1 CpG island(s), total 360 bp" in str(tab.status_label.text())
 
+    tab._criteria_combo.setCurrentText("Takai & Jones 2002")
+    tab.run()
+    assert tab._island_table.rowCount() == 0
+    assert "No CpG islands found" in tab.status_label.text()
+
+    tab._criteria_combo.setCurrentText("Relaxed")
+    tab.run()
+    assert tab._island_table.rowCount() == 1
+
 
 def test_cpg_island_tab_clear_resets(qapp, tmp_path):
     from modules.cpg_island_tab import CpGIslandTab
@@ -1635,8 +1644,15 @@ def test_cpg_island_criteria_presets(qapp):
     from modules.cpg_island_tab import CpGIslandTab
 
     tab = CpGIslandTab()
+    assert [tab._criteria_combo.itemText(i) for i in range(tab._criteria_combo.count())] == [
+        "Gardiner-Garden & Frommer 1987", "Takai & Jones 2002", "Relaxed",
+    ]
+    assert all(spin.isReadOnly() for spin in (
+        tab.window_spin, tab.step_spin, tab.min_len_spin, tab.gc_spin, tab.oe_spin,
+    ))
     assert tab._criteria_combo.currentText() == "Gardiner-Garden & Frommer 1987"
     assert tab.window_spin.value() == 100
+    assert tab.step_spin.value() == 1
     assert tab.min_len_spin.value() == 200
     assert tab.gc_spin.value() == 50.0
     assert tab.oe_spin.value() == 0.6
@@ -1647,14 +1663,10 @@ def test_cpg_island_criteria_presets(qapp):
     assert tab.gc_spin.value() == 55.0
     assert tab.oe_spin.value() == 0.65
 
-    # Manual spin edit switches the preset to Custom.
-    tab.gc_spin.setValue(60.0)
-    assert tab._criteria_combo.currentText() == "Custom"
-
-    # Re-selecting a preset re-applies its values without tripping the guard.
     tab._criteria_combo.setCurrentText("Relaxed")
     assert tab.min_len_spin.value() == 100
-    assert tab._criteria_combo.currentText() == "Relaxed"
+    assert tab.gc_spin.value() == 50.0
+    assert tab.oe_spin.value() == 0.6
 
 
 def test_cpg_island_multirecord_all_and_single_modes(qapp, tmp_path):

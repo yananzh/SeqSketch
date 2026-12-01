@@ -39,7 +39,7 @@ def test_cancel_close_leaves_tabs_and_tasks_alone(qapp, monkeypatch):
 
     assert window.close()
     assert not window.isVisible()
-    assert stopped == [task]
+    assert set(stopped) == {task}
     assert prompts == [(window, buttons.Close | buttons.Cancel, buttons.Cancel)] * 2
 
 

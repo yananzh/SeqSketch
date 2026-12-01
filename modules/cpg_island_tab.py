@@ -32,11 +32,8 @@ from utils.common_components import (
 )
 from utils.example_data import stage_example
 from utils.i18n import (
-    combo_value,
     connect_combo_source,
     enable_combo_translation,
-    find_combo_value,
-    set_combo_value,
     tr_format,
     tr_ui,
 )
@@ -257,7 +254,7 @@ class CpGIslandTab(BaseTabWidget):
         row1 = QHBoxLayout()
         row1.addWidget(QLabel("Criteria:"))
         self._criteria_combo = enable_combo_translation(QComboBox())
-        self._criteria_combo.addItems(list(CRITERIA_PRESETS.keys()) + ["Custom"])
+        self._criteria_combo.addItems(list(CRITERIA_PRESETS))
         self._criteria_combo.setFixedWidth(280)
         self._criteria_combo.setToolTip(
             "Apply a ready-made set of window / length / GC / CpG o/e "
@@ -323,15 +320,16 @@ class CpGIslandTab(BaseTabWidget):
         row2.addStretch()
         grid.addLayout(row2)
 
-        connect_combo_source(self._criteria_combo, self._apply_criteria)
-        for sp in (
+        for spin in (
             self.window_spin,
             self.step_spin,
             self.min_len_spin,
             self.gc_spin,
             self.oe_spin,
         ):
-            sp.valueChanged.connect(self._on_criteria_changed)
+            spin.setReadOnly(True)
+            spin.setButtonSymbols(QSpinBox.ButtonSymbols.NoButtons)
+        connect_combo_source(self._criteria_combo, self._apply_criteria)
 
         self.content_area.insertWidget(1, grp)
 
@@ -340,22 +338,11 @@ class CpGIslandTab(BaseTabWidget):
         values = CRITERIA_PRESETS.get(name)
         if values is None:
             return
-        self._criteria_guard = True
-        try:
-            self.window_spin.setValue(int(values["window"]))
-            self.step_spin.setValue(int(values["step"]))
-            self.min_len_spin.setValue(int(values["min_len"]))
-            self.gc_spin.setValue(float(values["min_gc"]))
-            self.oe_spin.setValue(float(values["min_oe"]))
-        finally:
-            self._criteria_guard = False
-
-    def _on_criteria_changed(self, _value):
-        """Any manual spin change marks the criteria as custom."""
-        if getattr(self, "_criteria_guard", False):
-            return
-        if combo_value(self._criteria_combo) != "Custom":
-            set_combo_value(self._criteria_combo, "Custom")
+        self.window_spin.setValue(int(values["window"]))
+        self.step_spin.setValue(int(values["step"]))
+        self.min_len_spin.setValue(int(values["min_len"]))
+        self.gc_spin.setValue(float(values["min_gc"]))
+        self.oe_spin.setValue(float(values["min_oe"]))
 
     def _setup_results_area(self):
         grp = QGroupBox("CpG Islands")
@@ -660,7 +647,7 @@ level of CpG and stand out as "islands" of high GC and high CpG content.</p>
 <li>Select a FASTA file (via <b>Browse</b> or drag-and-drop) or click <b>Example</b></li>
 <li>Choose <b>Sequence</b> &mdash; <b>All records</b> scans every FASTA record (results
     get a <b>Record</b> column); single-record files show just the record name</li>
-<li>Pick a <b>Criteria</b> preset or adjust the parameters (classic defaults pre-set)</li>
+<li>Choose a <b>Criteria</b> preset to set the scan parameters</li>
 <li>Click <b>Run</b> &mdash; islands appear in the table</li>
 <li>Click <b>Export CSV</b> to save the results with a summary-statistics header</li>
 </ol>
@@ -673,7 +660,7 @@ level of CpG and stand out as "islands" of high GC and high CpG content.</p>
 <tr><td><b>Relaxed</b></td><td>100</td><td>100</td><td>50</td><td>0.60</td></tr>
 </table>
 <p>Takai &amp; Jones (2002) is the stricter definition used for most human-genome
-studies. Adjusting any spin box switches the preset to <b>Custom</b>.</p>
+studies.</p>
 
 <h3>Metrics Explained</h3>
 <ul>
@@ -695,7 +682,6 @@ CpG enrichment beyond chance</li>
 <ul>
 <li>Use the <b>Gardiner-Garden &amp; Frommer 1987</b> preset for the classic
 definition; <b>Takai &amp; Jones 2002</b> is the stricter human-genome standard</li>
-<li>Step &gt; 1 speeds up large sequences but approximates island boundaries</li>
 <li>Multi-record FASTA files default to <b>All records</b>; islands are merged
     within each record only, never across records</li>
 <li>Click a column header to sort; results default to ascending start position</li>

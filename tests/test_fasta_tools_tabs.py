@@ -159,6 +159,10 @@ def test_compact_log_keeps_fasta_form_visible_at_default_window_size(qapp, title
         if isinstance(tab, BatchRenameIDsTab):
             hint = next(label for label in tab.findChildren(QLabel) if label.property("hintLabel"))
             assert hint.height() >= hint.heightForWidth(hint.width())
+        elif isinstance(tab, ExtractByIDTab):
+            id_height = tab.id_edit.viewport().height()
+            assert id_height >= 3 * tab.id_edit.fontMetrics().lineSpacing()
+            assert tab.preview_panel.viewport().height() > id_height
     finally:
         window.close()
         qapp.processEvents()

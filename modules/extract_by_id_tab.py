@@ -210,6 +210,7 @@ class ExtractByIDTab(BaseTabWidget):
             "Enter sequence IDs, one per line\nExamples:\nseq1\nseq2\nseq3"
         )
         self.id_edit.setMinimumHeight(64)
+        self.id_edit.setMaximumHeight(128)
         self.id_edit.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.id_edit.setProperty("listDisplay", True)
         self.id_edit.setStyleSheet(
@@ -261,7 +262,7 @@ class ExtractByIDTab(BaseTabWidget):
         self.preview_panel.setPlaceholderText(
             "Click Preview to see the first few matched IDs here..."
         )
-        self.preview_panel.setMaximumHeight(100)
+        self.preview_panel.setMaximumHeight(160)
         self.preview_panel.setProperty("previewPanel", True)
 
         # ── Output file ──

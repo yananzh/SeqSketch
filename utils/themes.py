@@ -5,6 +5,7 @@ sequence annotations retain their own colors and export appearance.
 """
 
 import json
+import logging
 import re
 import weakref
 
@@ -13,10 +14,16 @@ from PyQt6.QtCore import QDir, QEvent, QObject, Qt
 from PyQt6.QtGui import QColor, QPalette
 from PyQt6.QtWidgets import QApplication, QPushButton, QWidget
 
+from config.settings import DEFAULT_THEME
 from utils.app_paths import resource_path
 
-THEMES = {"light": "Light", "dark": "Dark"}
+THEMES = {"light": "Light", "dark": "Dark", "system": "Follow System"}
 _COLOR = re.compile(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b|\bwhite\b|\bblack\b")
+logger = logging.getLogger(__name__)
+
+
+def normalize_theme(value) -> str:
+    return value if isinstance(value, str) and value in THEMES else DEFAULT_THEME
 
 
 def apply_button_roles(root):
@@ -44,19 +51,31 @@ class ThemeManager(QObject):
         super().__init__(app)
         self.app = app
         self.name = "light"
+        self._preference = DEFAULT_THEME
         self._updating = False
-        self._original_palette = QPalette(app.palette())
         self._windows = weakref.WeakSet()
         with open(
             resource_path("resources", "styles", "theme_colors.json"), encoding="utf-8"
         ) as handle:
             self.colors = json.load(handle)
+        # The application's startup palette may already be dark.
+        self._light_palette = QPalette(QColor(self.colors["light"]["base_color"]))
+        app.styleHints().colorSchemeChanged.connect(
+            self._system_color_scheme_changed, Qt.ConnectionType.QueuedConnection
+        )
         app.installEventFilter(self)
         app.aboutToQuit.connect(self._stop_filter)
 
     def _stop_filter(self):
         # Native widgets can outlive Python during application teardown.
         self.app.removeEventFilter(self)
+
+    def _system_color_scheme_changed(self):
+        if self._preference == "system":
+            try:
+                self.apply("system")
+            except (OSError, ValueError) as exc:
+                logger.warning("Could not apply the system theme: %s", exc)
 
     def recolor(self, stylesheet):
         if self.name == "light":
@@ -123,8 +142,12 @@ class ThemeManager(QObject):
         return False
 
     def apply(self, name, window=None):
-        """Apply a known theme; invalid saved preferences fall back to Light."""
-        name = name if isinstance(name, str) and name in THEMES else "light"
+        """Apply a theme preference and return the effective light or dark theme."""
+        preference = normalize_theme(name)
+        name = preference
+        if preference == "system":
+            scheme = self.app.styleHints().colorScheme()
+            name = "dark" if scheme == Qt.ColorScheme.Dark else "light"
         with open(resource_path("styles.qss"), encoding="utf-8") as handle:
             stylesheet = handle.read()
         if name == "dark":
@@ -137,10 +160,11 @@ class ThemeManager(QObject):
             extra = ""
         self._updating = True
         try:
+            self._preference = preference
             self.name = name
             if window is not None:
                 self._windows.add(window)
-            palette = QPalette(self._original_palette)
+            palette = QPalette(self._light_palette)
             for role, color in self.colors[name]["palette"].items():
                 palette.setColor(getattr(QPalette.ColorRole, role), QColor(color))
             themed_style = self.recolor(stylesheet) + "\n" + extra

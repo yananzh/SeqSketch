@@ -145,10 +145,7 @@ class OneStepMultiGenePhyTab(BaseTabWidget):
         )
         self.email_edit = QLineEdit()
         self.email_edit.setPlaceholderText("name@example.com")
-        self.email_edit.setToolTip(
-            "NCBI requires an email for sequence fetching.\n"
-                "Leave blank if all gene cells contain sequences (not accessions)."
-        )
+        self.email_edit.setToolTip("NCBI uses this email for sequence retrieval.")
         self.output_dir_edit = QLineEdit()
         self.output_dir_edit.setPlaceholderText("Select an output directory")
 
@@ -194,7 +191,7 @@ class OneStepMultiGenePhyTab(BaseTabWidget):
         detail_row.setContentsMargins(0, 0, 0, 0)
         sheet_lbl = QLabel("Select Sheet:")
         strain_lbl = QLabel("Select Species Column:")
-        email_lbl = QLabel("Email:")
+        email_lbl = QLabel("Email (required):")
         self.sheet_name_combo.setMinimumWidth(110)
         self.strain_column_combo.setMinimumWidth(110)
         detail_row.addWidget(sheet_lbl)
@@ -739,18 +736,14 @@ class OneStepMultiGenePhyTab(BaseTabWidget):
             self.log_message(tr_ui("Select at least one gene column before running."), "WARNING")
             return False
 
-        if not ncbi_email and self.resume_mode_combo.currentData() == "scratch":
-            reply = QMessageBox.question(
-                self,
-                "Missing NCBI Email",
-                "No NCBI email was provided. If any gene cells contain "
-                    "accession values (public data), the fetch will fail.\n\n"
-                    "Continue without an email?",
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No,
-            )
-            if reply == QMessageBox.StandardButton.No:
-                return False
+        if not ncbi_email:
+            title = tr_ui("Missing NCBI Email")
+            message = tr_ui("An NCBI email is required to run the workflow.")
+            self.show_status(title)
+            self.log_message(message, "ERROR")
+            QMessageBox.warning(self, title, message)
+            self.email_edit.setFocus()
+            return False
 
         return True
 
@@ -811,14 +804,13 @@ class OneStepMultiGenePhyTab(BaseTabWidget):
                                     value=cell.raw_value,
                                 )
                             )
-                if summary["accession_count"] and not self.email_edit.text().strip():
-                    warned = True
-                    lines.append(
-                        tr_ui("[WARN] An NCBI email is required to retrieve accessions.")
-                    )
             except Exception as exc:
                 failed = True
                 lines.append(tr_format("[FAIL] Workbook: {error}", error=exc))
+
+        if not self.email_edit.text().strip():
+            failed = True
+            lines.append(tr_ui("[FAIL] An NCBI email is required to run the workflow."))
 
         lines.extend(["", tr_ui("External Tools")])
         for tool_name, tool_path in [
@@ -1084,7 +1076,7 @@ to select your own Excel file. Click <b>Format Reference</b> to see the
 expected workbook layout.</li>
 <li>Review the auto-detected <b>sheet</b> and <b>strain column</b>. In the
 <b>gene list</b>, uncheck any column that is metadata rather than a gene.</li>
-<li>Enter your <b>NCBI email</b> if any cells contain accessions.</li>
+<li>Enter your <b>NCBI email</b> (required).</li>
 <li>Click <b>Validate Inputs</b> to check file format and external tool paths.</li>
 <li>Choose an <b>output directory</b> and click <b>Run</b>.</li>
 </ol>

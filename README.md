@@ -36,7 +36,7 @@ version, full command, timestamp) to `run_log.txt`, keeping results traceable an
 
 ## Highlights
 
-- **Light and dark themes** — switch instantly via `Settings → Theme`; your choice is remembered. Scientific figures and exported reports retain their own colors.
+- **Themes** — choose Light, Dark, or Follow System in `Settings → Theme`. The app follows the system by default and remembers your choice. Scientific figures and exported reports retain their own colors.
 
 - **English and Simplified Chinese UI** — switch via `Settings → Language`; the interface, help dialogs and status messages follow the choice after a restart.
 

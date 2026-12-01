@@ -1,5 +1,6 @@
 {
   "light": {
+    "base_color": "#f0f0f0",
     "palette": {
       "PlaceholderText": "#888888",
       "Highlight": "#e5efed",

@@ -8,6 +8,8 @@ from typing import Any, Dict
 
 from utils.app_paths import user_data_file
 
+DEFAULT_THEME = "system"
+
 
 class Settings:
     """应用程序设置管理类"""
@@ -25,7 +27,7 @@ class Settings:
     def _load_settings(self) -> Dict[str, Any]:
         """加载设置"""
         default_settings = {
-            "window": {"width": 1100, "height": 700, "theme": "light"},
+            "window": {"width": 1100, "height": 700, "theme": DEFAULT_THEME},
             "ui": {"language": "en"},
             "analysis": {
                 "max_sequence_length": 1000000,
