@@ -1,6 +1,6 @@
 name: Release
 
-# Builds the portable GUI for Windows and macOS and attaches both archives to a
+# Builds the portable GUI for Windows and Apple Silicon Macs and attaches both archives to a
 # GitHub release, so users can download and run without a Python install.
 #
 #   git tag v1.0.0 && git push origin v1.0.0
@@ -35,18 +35,11 @@ jobs:
             platform: windows
             artifact: dist/SeqSketch-windows.zip
             artifact_name: SeqSketch-windows
-          # Two macOS builds: the tools bundle is universal (BLAST, IQ-TREE,
-          # MAFFT) or arch-split (trimAl, MUSCLE ship both), so both work.
-          # artifact_name must be unique: both Mac legs share platform=Mac, and
-          # upload-artifact@v4 rejects a second upload with the same name.
+          # macos-15 is an Apple Silicon runner.
           - os: macos-15
             platform: Mac
             artifact: dist/SeqSketch-Mac-arm64.zip
             artifact_name: SeqSketch-Mac-arm64
-          - os: macos-15-intel
-            platform: Mac
-            artifact: dist/SeqSketch-Mac-x86_64.zip
-            artifact_name: SeqSketch-Mac-x86_64
     runs-on: ${{ matrix.os }}
     env:
       QT_QPA_PLATFORM: offscreen
@@ -66,8 +59,7 @@ jobs:
       - name: Test
         run: python -m pytest -q
 
-      # gh is preinstalled on the runners; GITHUB_TOKEN can read release assets
-      # of this private repository.
+      # gh is preinstalled on the runners; GITHUB_TOKEN can read release assets.
       - name: Fetch bundled tools
         shell: pwsh
         env:
@@ -117,7 +109,7 @@ jobs:
           if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create "$tag" --repo "$GITHUB_REPOSITORY" \
               --title "SeqSketch $tag" \
-              --notes "Portable Windows and macOS builds. Download the archive for your platform, extract it and run SeqSketch."
+              --notes "Portable builds for Windows x64 and macOS Apple Silicon (arm64). Download the archive for your platform, extract it and run SeqSketch."
           fi
 
           gh release upload "$tag" artifacts/*.zip --repo "$GITHUB_REPOSITORY" --clobber

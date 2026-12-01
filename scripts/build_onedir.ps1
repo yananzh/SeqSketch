@@ -14,9 +14,8 @@
 
 .PARAMETER Zip
     Also write the release archive that gets published on GitHub Releases:
-    dist/SeqSketch-windows.zip on Windows, and on macOS an arch-suffixed
-    dist/SeqSketch-Mac-<arch>.zip (a ditto'd .app bundle) so the arm64 and
-    x86_64 downloads stay distinguishable.
+    dist/SeqSketch-windows.zip on Windows and dist/SeqSketch-Mac-arm64.zip
+    (a ditto'd .app bundle) on Apple Silicon macOS.
 
 .EXAMPLE
     .\scripts\build_onedir.ps1
@@ -188,21 +187,25 @@ if (Test-Path $internal) {
 # ── 5. Release archive (optional) ─────────────────────────────────────────────
 $artifact = $null
 if ($Zip) {
-    # macOS ships two builds (Apple Silicon and Intel), so the arch has to be in
-    # the name: uname -m gives "arm64" or "x86_64".
-    $archSuffix = if ($IsWindowsHost) { '' } else { '-' + (uname -m) }
-    $artifact = Join-Path $root "dist/SeqSketch-$PlatDir$archSuffix.zip"
-    Remove-Item $artifact -Force -ErrorAction SilentlyContinue
     if ($IsWindowsHost) {
+        $artifact = Join-Path $root 'dist/SeqSketch-windows.zip'
+        Remove-Item -LiteralPath $artifact -Force -ErrorAction SilentlyContinue
         Compress-Archive -Path $distDir -DestinationPath $artifact -CompressionLevel Optimal
     } else {
         $app = Join-Path $root 'dist/SeqSketch.app'
         if (-not (Test-Path $app)) {
             throw "Expected the BUNDLE() output at $app - check SeqSketch.spec."
         }
+        $arch = & lipo -archs (Join-Path $app 'Contents/MacOS/SeqSketch')
+        if ($LASTEXITCODE -ne 0 -or $arch -ne 'arm64') {
+            throw "Expected an arm64 SeqSketch.app for the macOS release. Detected: $arch"
+        }
+        $artifact = Join-Path $root 'dist/SeqSketch-Mac-arm64.zip'
+        Remove-Item -LiteralPath $artifact -Force -ErrorAction SilentlyContinue
         # ditto preserves symlinks, permissions and the bundle bit; a plain zip
         # of a .app produces an app that macOS refuses to launch.
-        ditto -c -k --sequesterRsrc --keepParent $app $artifact
+        & ditto -c -k --sequesterRsrc --keepParent $app $artifact
+        if ($LASTEXITCODE -ne 0) { throw "ditto failed to create $artifact" }
     }
 }
 

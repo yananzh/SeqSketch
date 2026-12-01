@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.3.0-2563eb" alt="Version 1.3.0" />
+  <img src="https://img.shields.io/badge/version-1.4.0-2563eb" alt="Version 1.4.0" />
   <img src="https://img.shields.io/badge/license-GPL--3.0-8b5cf6" alt="GPL-3.0" />
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS-10b981" alt="Windows | macOS" />
   <img src="https://img.shields.io/badge/python-3.10%2B-f59e0b" alt="Python 3.10+" />
@@ -69,14 +69,9 @@ No Python needed — grab a portable build from the
 | --- | --- | --- |
 | Windows 10/11 (x64) | `SeqSketch-windows.zip` | Double-click `SeqSketch.exe` |
 | macOS 11+ (Apple Silicon) | `SeqSketch-Mac-arm64.zip` | Double-click `SeqSketch.app` |
-| macOS 11+ (Intel) | `SeqSketch-Mac-x86_64.zip` | Double-click `SeqSketch.app` |
 
 The extracted folder is fully portable — move it anywhere. On first launch it creates a `user_data/`
 folder next to itself for settings and bookmarks.
-
-> [!TIP]
-> Not sure which Mac build you need? Open the Apple menu → **About This Mac**: if **Chip** says *Apple M…*,
-> pick `arm64`; if it says *Intel*, pick `x86_64`.
 
 > [!WARNING]
 > **The builds are not code-signed, so your OS will warn on first launch.**
@@ -167,8 +162,8 @@ ruff check .                      # lint
 - Tests are fixture-driven; external tools and network calls are mocked. CI runs the suite on
   `windows-latest` and `macos-15`.
 - Tagging a release (`git tag v1.0.0 && git push origin v1.0.0`) triggers
-  `.github/workflows/release.yml`, which builds and uploads `SeqSketch-windows.zip`,
-  `SeqSketch-Mac-arm64.zip` and `SeqSketch-Mac-x86_64.zip` to the GitHub Release. The workflow fetches
+  `.github/workflows/release.yml`, which builds and uploads `SeqSketch-windows.zip` and
+  `SeqSketch-Mac-arm64.zip` to the GitHub Release. The workflow fetches
   the tool bundles from the `tools-v1` release (`scripts/pack_softwares.ps1` creates and uploads them).
 
 Project layout:

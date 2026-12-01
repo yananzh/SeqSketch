@@ -17,7 +17,6 @@ Everything listed here travels with the release downloads:
 | --- | --- |
 | `SeqSketch-windows.zip` | application + `softwares/windows/` tools |
 | `SeqSketch-Mac-arm64.zip` | application + `softwares/Mac/` tools (Apple silicon) |
-| `SeqSketch-Mac-x86_64.zip` | application + `softwares/Mac/` tools (Intel) |
 | `softwares-windows.zip`, `softwares-Mac.zip` | the tool bundles on their own |
 
 ---

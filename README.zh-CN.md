@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.3.0-2563eb" alt="Version 1.3.0" />
+  <img src="https://img.shields.io/badge/version-1.4.0-2563eb" alt="Version 1.4.0" />
   <img src="https://img.shields.io/badge/license-GPL--3.0-8b5cf6" alt="GPL-3.0" />
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS-10b981" alt="Windows | macOS" />
   <img src="https://img.shields.io/badge/python-3.10%2B-f59e0b" alt="Python 3.10+" />
@@ -67,13 +67,8 @@ SeqSketch 把生信研究人员真正在用的命令行工具 — **MAFFT、MUSC
 | --- | --- | --- |
 | Windows 10/11 (x64) | `SeqSketch-windows.zip` | 双击 `SeqSketch.exe` |
 | macOS 11+（Apple Silicon） | `SeqSketch-Mac-arm64.zip` | 双击 `SeqSketch.app` |
-| macOS 11+（Intel） | `SeqSketch-Mac-x86_64.zip` | 双击 `SeqSketch.app` |
 
 解压后的文件夹完全便携，可任意移动；首次运行会在程序目录旁创建 `user_data/`，存放配置与收藏夹。
-
-> [!TIP]
-> 不确定用哪个 Mac 版本？点左上角苹果菜单 →「关于本机」：**芯片**显示 *Apple M…* 就选 `arm64`，
-> 显示 *Intel* 就选 `x86_64`。
 
 > [!WARNING]
 > **当前构建未做代码签名，首次运行会被系统拦截。**
@@ -156,8 +151,8 @@ ruff check .                      # 代码检查
 
 - 测试全部基于 fixture，外部工具与网络调用均已 mock；CI 在 `windows-latest` 和 `macos-15` 上运行。
 - 打 tag 发布（`git tag v1.0.0 && git push origin v1.0.0`）会触发 `.github/workflows/release.yml`，
-  分别在 Windows、macOS Apple Silicon 和 Intel 上构建并上传 `SeqSketch-windows.zip`、
-  `SeqSketch-Mac-arm64.zip`、`SeqSketch-Mac-x86_64.zip` 到对应 GitHub Release。
+  在 Windows 和 Apple Silicon macOS 上构建，并将 `SeqSketch-windows.zip` 和
+  `SeqSketch-Mac-arm64.zip` 上传到对应 GitHub Release。
   工作流从 `tools-v1` Release 拉取工具包（由 `scripts/pack_softwares.ps1` 生成并上传）。
 
 项目结构：

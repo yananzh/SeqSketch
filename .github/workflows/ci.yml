@@ -20,8 +20,7 @@ jobs:
       # Let the other platform finish when one fails — the result is the data.
       fail-fast: false
       matrix:
-        # macos-15 is arm64 (Apple Silicon). Add macos-15-intel for an x86_64
-        # leg; it costs the same per minute.
+        # macos-15 is arm64 (Apple Silicon).
         os: [windows-latest, macos-15]
         python: ["3.13"]
         include:
