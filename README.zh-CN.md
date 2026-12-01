@@ -21,7 +21,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/version-1.4.0-2563eb" alt="Version 1.4.0" />
   <img src="https://img.shields.io/badge/license-GPL--3.0-8b5cf6" alt="GPL-3.0" />
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS-10b981" alt="Windows | macOS" />
+  <img src="https://img.shields.io/badge/platform-Windows%20x64%20%7C%20macOS%20arm64-10b981" alt="Windows x64 | macOS arm64" />
   <img src="https://img.shields.io/badge/python-3.10%2B-f59e0b" alt="Python 3.10+" />
 </p>
 
@@ -39,7 +39,7 @@ SeqSketch 把生信研究人员真正在用的命令行工具 — **MAFFT、MUSC
 
 - **中英文双语界面**：通过 `Settings → Language` 切换，界面、帮助对话框和状态提示会在重启后使用所选语言。
 
-- **零配置** — Windows 与 macOS 便携版，五个外部工具随包内置
+- **零配置** — Windows x64 和 Apple Silicon Mac 便携版均内置五个外部工具
 - **45 个功能 Tab** — 一个 Tab 一个功能，多任务并行
 - **一步式多基因系统发育分析** — 基因 FASTA 进，串联多基因树出，一键完成
 - **教学友好** — 内置示例数据集，核心工具页一键载入
@@ -66,7 +66,9 @@ SeqSketch 把生信研究人员真正在用的命令行工具 — **MAFFT、MUSC
 | 平台 | 下载文件 | 解压后运行 |
 | --- | --- | --- |
 | Windows 10/11 (x64) | `SeqSketch-windows.zip` | 双击 `SeqSketch.exe` |
-| macOS 11+（Apple Silicon） | `SeqSketch-Mac-arm64.zip` | 双击 `SeqSketch.app` |
+| macOS（Apple Silicon，M 系列芯片） | `SeqSketch-Mac-arm64.zip` | 双击 `SeqSketch.app` |
+
+发布工作流在 macOS 15 上构建 Apple Silicon 便携版并运行测试套件。
 
 解压后的文件夹完全便携，可任意移动；首次运行会在程序目录旁创建 `user_data/`，存放配置与收藏夹。
 
@@ -74,7 +76,8 @@ SeqSketch 把生信研究人员真正在用的命令行工具 — **MAFFT、MUSC
 > **当前构建未做代码签名，首次运行会被系统拦截。**
 >
 > - **Windows** — SmartScreen 提示「Windows 已保护你的电脑」：点*更多信息* → *仍要运行*。
-> - **macOS** — 提示「无法打开，因为 Apple 无法检查其是否包含恶意软件」：在 Finder 中右键点 App → *打开*（只需一次）。
+> - **macOS** — 如果系统拦截首次启动，请先确认下载来源可信，再前往「系统设置 → 隐私与安全性」，
+>   点击「仍要打开」并确认。 [Apple 官方说明](https://support.apple.com/en-us/102445)
 >
 > 想彻底消除提示需要代码签名（Windows 需 OV/EV 证书；macOS 需 Apple Developer 账号，$99/年）。
 
@@ -84,7 +87,7 @@ SeqSketch 把生信研究人员真正在用的命令行工具 — **MAFFT、MUSC
 
 1. 从菜单栏打开工具（FASTA Tools / DNA Analysis / Protein Analysis / Alignment / BLAST /
    Primer Design / Phylogenetic Tree / Bookmarks）
-2. 每个工具独立成 Tab；重复打开同一工具会聚焦已有 Tab
+2. 每个工具在独立的标签页中打开。重复打开「翻译」「ORF 查找」等工具时会新建标签页，其他工具会切换到已有标签页。
 3. **文件类工具** — 选择输入文件 → 设置参数 → 运行；结果与操作日志显示在 Tab 底部
 4. **序列类工具** — 直接把序列粘贴进文本框即可分析
 
@@ -92,9 +95,11 @@ SeqSketch 把生信研究人员真正在用的命令行工具 — **MAFFT、MUSC
 
 `examples/` 内置只读教学数据集，每个核心工具页都有 **Example（示例）按钮**，一键载入：
 
-- `examples/phylo/` — 8 物种 cytb 数据集（CDS、蛋白、比对结果、Newick 树），贯穿 7 个教学工具链：
-  FASTA 统计 → 翻译 → 理化性质 → MAFFT → trimAl → IQ-TREE → 树可视化
-- `examples/dna/`、`examples/protein/`、`examples/blast/`、`examples/sanger/` — 其余工具的演示数据
+- **gyrB** — 以 8 条蛋白质序列为主线，串联 NCBI 下载 → 重命名 ID → 翻译 → MAFFT → 多序列比对可视化
+  → trimAl → IQ-TREE → 树可视化。氨基酸组成和理化性质工具也使用同一份蛋白质 FASTA。
+  各步骤均可载入随包提供的中间文件，方便从任一步开始。
+- **cytb** — 8 条序列，用于 FASTA 统计、按长度筛选、拆分 FASTA 等工具，另有一份蛋白质比对作为 trimAl 示例。
+- 其他工具的专项示例位于 `examples/dna/`、`examples/protein/`、`examples/blast/` 和 `examples/sanger/`。
 
 文件类工具会先把示例复制到 `user_data/example_work/` 再加载，保证输出可写。
 
@@ -109,7 +114,7 @@ pip install -r requirements.txt
 # 2. 开发依赖（pytest、ruff）— 可选
 pip install -r dev-requirements.txt
 
-# 3. 拉取外部工具二进制（约 580 MB，已 gitignore）
+# 3. 下载外部工具压缩包（Windows 约 84 MB，macOS 约 148 MB）
 powershell -ExecutionPolicy Bypass -File scripts/fetch_softwares.ps1
 
 # 4. 启动应用

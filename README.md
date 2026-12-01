@@ -21,7 +21,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/version-1.4.0-2563eb" alt="Version 1.4.0" />
   <img src="https://img.shields.io/badge/license-GPL--3.0-8b5cf6" alt="GPL-3.0" />
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS-10b981" alt="Windows | macOS" />
+  <img src="https://img.shields.io/badge/platform-Windows%20x64%20%7C%20macOS%20arm64-10b981" alt="Windows x64 | macOS arm64" />
   <img src="https://img.shields.io/badge/python-3.10%2B-f59e0b" alt="Python 3.10+" />
 </p>
 
@@ -40,7 +40,7 @@ version, full command, timestamp) to `run_log.txt`, keeping results traceable an
 
 - **English and Simplified Chinese UI** — switch via `Settings → Language`; the interface, help dialogs and status messages follow the choice after a restart.
 
-- **Zero setup** — portable builds for Windows and macOS; the five external tools ship inside the download
+- **Zero setup** — portable builds for Windows x64 and Apple Silicon Macs include all five external tools
 - **45 task-focused tabs** — one feature per tab, multiple tasks open side by side
 - **One-step multi-gene phylogeny** — gene FASTAs in, concatenated multi-gene tree out, in a single run
 - **Teaching-ready** — bundled example datasets one click away on every core tab
@@ -68,7 +68,9 @@ No Python needed — grab a portable build from the
 | Platform | Download | Run |
 | --- | --- | --- |
 | Windows 10/11 (x64) | `SeqSketch-windows.zip` | Double-click `SeqSketch.exe` |
-| macOS 11+ (Apple Silicon) | `SeqSketch-Mac-arm64.zip` | Double-click `SeqSketch.app` |
+| macOS (Apple Silicon) | `SeqSketch-Mac-arm64.zip` | Double-click `SeqSketch.app` |
+
+The release workflow builds the Apple Silicon package and runs the test suite on macOS 15.
 
 The extracted folder is fully portable — move it anywhere. On first launch it creates a `user_data/`
 folder next to itself for settings and bookmarks.
@@ -77,7 +79,8 @@ folder next to itself for settings and bookmarks.
 > **The builds are not code-signed, so your OS will warn on first launch.**
 >
 > - **Windows** — SmartScreen shows "Windows protected your PC": click *More info* → *Run anyway*.
-> - **macOS** — "cannot be opened because Apple cannot check it": right-click the app in Finder → *Open* (needed once).
+> - **macOS** — if Gatekeeper blocks the first launch and you trust the download, go to
+>   **System Settings → Privacy & Security → Open Anyway**, then confirm. [Apple Support](https://support.apple.com/en-us/102445)
 >
 > Removing the warning properly requires code signing (a Windows OV/EV certificate; on macOS an Apple
 > Developer account, $99/year).
@@ -88,7 +91,8 @@ The app is menu-driven with closable tabs:
 
 1. Open a tool from the menu bar (FASTA Tools / DNA Analysis / Protein Analysis / Alignment / BLAST /
    Primer Design / Phylogenetic Tree / Bookmarks)
-2. Each tool lives in its own tab; reopening a tool focuses its existing tab
+2. Each tool opens in its own tab. Reopening some tools, such as Translate or ORF Finder, starts a
+   separate session in a new tab. Other tools focus their existing tab.
 3. **File-mode tools** — pick an input file, set parameters, run; results and the operation log appear
    at the bottom of the tab
 4. **Sequence-mode tools** — paste sequences straight into the text box and analyze
@@ -98,10 +102,14 @@ The app is menu-driven with closable tabs:
 `examples/` ships read-only teaching datasets, and every core tab has an **Example** button that loads
 one in a single click:
 
-- `examples/phylo/` — an 8-species cytb dataset (CDS, protein, alignments, Newick tree) driving the
-  7-tab teaching chain: FASTA Statistics → Translate → Physicochemical Properties → MAFFT → trimAl →
-  IQ-TREE → Tree Visualization
-- `examples/dna/`, `examples/protein/`, `examples/blast/`, `examples/sanger/` — demo data for the other tabs
+- **gyrB** — eight proteins form the main teaching workflow: NCBI Download → Rename IDs → Translate →
+  MAFFT → MSA Visualization → trimAl → IQ-TREE → Tree Visualization. The same protein FASTA is
+  available in Amino Acid Composition and Physicochemical Properties. Bundled intermediate files let
+  you start at any step.
+- **cytb** — eight records for FASTA tools such as FASTA Statistics, Filter by Length, and Split
+  FASTA. A protein alignment is also available as a trimAl example.
+- Task-specific examples for other tools are available under `examples/dna/`, `examples/protein/`,
+  `examples/blast/`, and `examples/sanger/`.
 
 File-mode tabs first stage a writable copy under `user_data/example_work/` so outputs always succeed.
 
@@ -116,7 +124,7 @@ pip install -r requirements.txt
 # 2. Dev tools (pytest, ruff) — optional
 pip install -r dev-requirements.txt
 
-# 3. Fetch the external tool binaries (~580 MB, gitignored)
+# 3. Fetch the external tool archive (~84 MB on Windows, ~148 MB on macOS)
 powershell -ExecutionPolicy Bypass -File scripts/fetch_softwares.ps1
 
 # 4. Start the app
