@@ -596,7 +596,6 @@ class PartitionConcatTab(BaseTabWidget):
         self.status_label.show()
 
         # Increase log area height
-        self.log_area.setMaximumHeight(280)
 
         # Anchor the shared log area near the bottom
         self.content_area.addStretch()

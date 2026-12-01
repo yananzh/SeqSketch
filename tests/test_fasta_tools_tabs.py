@@ -122,6 +122,20 @@ def test_fasta_tools_tabs_share_a_clear_labeled_log_area(qapp, tab_class):
     assert tab.log_area.minimumHeight() >= expected_minimum
     assert tab.log_area.lineWrapMode() == tab.log_area.LineWrapMode.NoWrap
 
+    try:
+        tab.resize(920, 700)
+        tab.show()
+        qapp.processEvents()
+        initial_viewport_height = tab.log_area.viewport().height()
+        assert tab.log_area.geometry() == tab.log_group.layout().contentsRect()
+
+        tab.resize(920, 1100)
+        qapp.processEvents()
+        assert tab.log_area.geometry() == tab.log_group.layout().contentsRect()
+        assert tab.log_area.viewport().height() > initial_viewport_height
+    finally:
+        tab.close()
+
 
 @pytest.mark.parametrize(
     ("title", "tab_class"),
@@ -147,7 +161,7 @@ def test_compact_log_keeps_fasta_form_visible_at_default_window_size(qapp, title
         tab = window.tabs.currentWidget()
         assert isinstance(tab, tab_class)
         assert tab.findChild(QScrollArea) is None
-        assert tab.log_area.height() == 36
+        assert tab.log_area.minimumHeight() == 36
         scrollbar = tab.log_area.verticalScrollBar()
         assert not scrollbar.isVisible()
         tab.log_area.setPlainText("Log entry\n" * 20)
@@ -163,6 +177,32 @@ def test_compact_log_keeps_fasta_form_visible_at_default_window_size(qapp, title
             id_height = tab.id_edit.viewport().height()
             assert id_height >= 3 * tab.id_edit.fontMetrics().lineSpacing()
             assert tab.preview_panel.viewport().height() > id_height
+    finally:
+        window.close()
+        qapp.processEvents()
+
+
+def test_filter_by_length_gives_extra_height_to_preview(qapp):
+    from main_window import MainWindow
+
+    window = MainWindow(confirm_on_close=False)
+    try:
+        window.open_filter_by_length_tab()
+        window.show()
+        qapp.processEvents()
+
+        tab = window.tabs.currentWidget()
+        preview_height = tab.preview_panel.viewport().height()
+        log_height = tab.log_area.height()
+        assert preview_height > log_height
+        assert log_height < 120
+        assert tab.log_area.geometry() == tab.log_group.layout().contentsRect()
+
+        window.resize(window.width(), window.height() + 300)
+        qapp.processEvents()
+        assert tab.preview_panel.viewport().height() >= preview_height + 300
+        assert tab.log_area.height() == log_height
+        assert tab.log_area.geometry() == tab.log_group.layout().contentsRect()
     finally:
         window.close()
         qapp.processEvents()

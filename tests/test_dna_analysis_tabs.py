@@ -411,9 +411,11 @@ def test_protein_analysis_menu_groups_web_tools_and_opens_expected_urls(qapp, mo
         "Hydrophobicity Plot",
         "Protease Cleavage Map",
     ]
-    assert "Annotation & Features" in submenu_map
+    assert "Annotation and Features" in submenu_map
     assert [
-        action.text() for action in submenu_map["Annotation & Features"].actions() if action.text()
+        action.text()
+        for action in submenu_map["Annotation and Features"].actions()
+        if action.text()
     ] == [
         "UniProtKB",
         "UniProt ID Mapping",
@@ -436,9 +438,11 @@ def test_protein_analysis_menu_groups_web_tools_and_opens_expected_urls(qapp, mo
         "Foldseek Search",
         "RCSB Pairwise Alignment",
     ]
-    assert "Function & Interaction" in submenu_map
+    assert "Function and Interaction" in submenu_map
     assert [
-        action.text() for action in submenu_map["Function & Interaction"].actions() if action.text()
+        action.text()
+        for action in submenu_map["Function and Interaction"].actions()
+        if action.text()
     ] == ["STRING", "MobiDB", "HMMER (phmmer)"]
 
     assert "Protein Annotation and Reference" not in submenu_map
@@ -449,7 +453,7 @@ def test_protein_analysis_menu_groups_web_tools_and_opens_expected_urls(qapp, mo
     assert "Protein Function and Interaction" not in submenu_map
     assert "Pairwise Protein Structure Alignment" not in submenu_map
 
-    annotation = submenu_map["Annotation & Features"].actions()
+    annotation = submenu_map["Annotation and Features"].actions()
     for a in annotation:
         if not a.menu():
             a.trigger()
@@ -457,7 +461,7 @@ def test_protein_analysis_menu_groups_web_tools_and_opens_expected_urls(qapp, mo
     for a in structure:
         if not a.menu():
             a.trigger()
-    function = submenu_map["Function & Interaction"].actions()
+    function = submenu_map["Function and Interaction"].actions()
     for a in function:
         if not a.menu():
             a.trigger()

@@ -48,7 +48,6 @@ class SortFastaTab(BaseTabWidget):
         super().__init__("Sort FASTA", "file")
         # Keep the tab compact so it fits the default window height
         self.log_area.setMinimumHeight(60)
-        self.log_area.setMaximumHeight(80)
         self.init_ui()
         self.connect_signals()
         unify_status_button_sizes(self)

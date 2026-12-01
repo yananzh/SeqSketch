@@ -29,7 +29,6 @@ class DeduplicateTab(BaseTabWidget):
         super().__init__("Deduplicate", "file")
         # 适当减小共享日志区高度，为预览区腾出空间
         self.log_area.setMinimumHeight(80)
-        self.log_area.setMaximumHeight(100)
         self.init_ui()
         self.connect_signals()
         unify_status_button_sizes(self)

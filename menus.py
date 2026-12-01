@@ -115,8 +115,8 @@ def create_menus(window):
     protein_menu.addMenu(local_analysis_menu)
     protein_menu.addSeparator()
 
-    # ── Sequence Annotation & Features (submenu) ───────────────────────
-    annotation_menu = QMenu("Annotation & Features", window)
+    # ── Annotation and Features (submenu) ─────────────────────────────
+    annotation_menu = QMenu("Annotation and Features", window)
     uniprotkb_action = QAction("UniProtKB", window)
     uniprotkb_action.triggered.connect(
         lambda: window.open_url_in_browser("https://www.uniprot.org/uniprotkb")
@@ -223,8 +223,8 @@ def create_menus(window):
     structure_menu.addAction(rcsb_structure_alignment_action)
     protein_menu.addMenu(structure_menu)
 
-    # ── Function & Interaction (submenu) ───────────────────────────────
-    function_menu = QMenu("Function & Interaction", window)
+    # ── Function and Interaction (submenu) ────────────────────────────
+    function_menu = QMenu("Function and Interaction", window)
     string_action = QAction("STRING", window)
     string_action.triggered.connect(lambda: window.open_url_in_browser("https://string-db.org/"))
     function_menu.addAction(string_action)

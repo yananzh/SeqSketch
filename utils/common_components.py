@@ -421,7 +421,6 @@ class BaseTabWidget(QWidget):
             self.log_area.setReadOnly(True)
             apply_log_viewer_style(self.log_area)
             self.log_area.setMinimumHeight(120)
-            self.log_area.setMaximumHeight(160)
             self.log_area.setLineWrapMode(QTextEdit.LineWrapMode.NoWrap)
             self.log_area.setPlaceholderText(
                 "Run a FASTA tool to see progress and results here..."
@@ -438,7 +437,7 @@ class BaseTabWidget(QWidget):
 
     def use_compact_log(self):
         self.log_area.setProperty("compactLog", True)
-        self.log_area.setFixedHeight(36)
+        self.log_area.setMinimumHeight(36)
 
     def init_sequence_ui(self):
         """Initialize sequence processing UI with QGroupBox sections"""

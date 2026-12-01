@@ -337,7 +337,6 @@ class IqTreeTab(BaseTabWidget):
         # Result Folder button (opens the output directory), before Help
         self.add_open_output_dir_button()
 
-        self.log_area.setMaximumHeight(350)
         # Consistent status-bar button widths across the app's tabs
         unify_status_button_sizes(self)
         self.content_area.addStretch()

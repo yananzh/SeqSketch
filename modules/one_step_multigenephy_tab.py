@@ -367,7 +367,6 @@ class OneStepMultiGenePhyTab(BaseTabWidget):
         # Result Folder button (opens the output directory), before Help
         self.add_open_output_dir_button()
 
-        self.log_area.setMaximumHeight(400)
         self._iqtree_progress_widget = QWidget()
         progress_layout = QVBoxLayout(self._iqtree_progress_widget)
         progress_layout.setContentsMargins(0, 0, 0, 8)

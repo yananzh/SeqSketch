@@ -23,6 +23,7 @@ class FilterByLengthTab(BaseTabWidget):
 
     def __init__(self):
         super().__init__("Filter by Length", "file")
+        self.log_area.setFixedHeight(90)
         self.init_ui()
         self.connect_signals()
         unify_status_button_sizes(self)
@@ -74,7 +75,6 @@ class FilterByLengthTab(BaseTabWidget):
         self.preview_panel.setPlaceholderText(
             "Click Preview to see how many sequences pass the filter..."
         )
-        self.preview_panel.setMaximumHeight(110)
         self.preview_panel.setProperty("previewPanel", True)
 
         # ── Output ──
@@ -106,6 +106,8 @@ class FilterByLengthTab(BaseTabWidget):
         self.add_content_widget(self.preview_panel)
         self.add_content_layout(output_layout)
         self.content_area.addStretch()
+        self.content_area.setStretchFactor(self.preview_panel, 1)
+        self.main_layout.setStretchFactor(self.content_area, 1)
 
     def connect_signals(self):
         self.input_btn.clicked.connect(self.select_input_file)

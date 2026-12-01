@@ -36,7 +36,6 @@ class SplitFastaTab(BaseTabWidget):
         super().__init__("Split FASTA", "file")
         # Keep the tab compact so it fits the default window height
         self.log_area.setMinimumHeight(80)
-        self.log_area.setMaximumHeight(100)
         self.init_ui()
         self.connect_signals()
         unify_status_button_sizes(self)
